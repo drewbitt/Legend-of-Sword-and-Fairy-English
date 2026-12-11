@@ -1,3 +1,31 @@
+# Legend of Sword and Fairy — English-playable Rust fork
+
+**English-playable fork of [madeye/Legend-of-Sword-and-Fairy](https://github.com/madeye/Legend-of-Sword-and-Fairy).**
+The upstream Rust engine runs the original Chinese game data. This fork adds an
+SDLPal-compatible `.slf` localization loader, so the PalFans English fan
+translation (v3.3) runs on the native and wasm engine.
+
+## Play in English
+
+1. Build: `cargo run --release` (Linux needs ALSA dev headers; set
+   `RUSTPAL_DISABLE_AUDIO=1` for a headless/offscreen run).
+2. Place the original DOS/Win95 game data in `pal/` (upstream README; Steam
+   `Sword and Fairy` or the freeware Pal98 data).
+3. Add the English text file as **`pal/m_eng.slf`**. It is copyrighted
+   fan-translation data and is **not vendored** here — get it from
+   [Romhacking.net #2441](https://www.romhacking.net/translations/2441/)
+   (PalFans v3.3) or the cleaned
+   [bglogic/paleng](https://github.com/bglogic/paleng) `dos_files/m_eng.slf`.
+4. Launch. The engine auto-detects `m_eng.slf`; `PAL_MSG_FILE=off` forces the
+   original Big5 text, and `PAL_MSG_FILE=<name.slf>` picks another file.
+
+Status: dialogs, menus, items and status screens render in English through the
+existing 8/16px bitmap fonts. Long English strings can overflow some fixed
+Chinese-width layouts — that is the active follow-up. See the fork's
+[issues](https://github.com/drewbitt/Legend-of-Sword-and-Fairy-English/issues).
+
+---
+
 # 《仙剑奇侠传 DOS 版》— Rust 移植
 
 #### 简介
