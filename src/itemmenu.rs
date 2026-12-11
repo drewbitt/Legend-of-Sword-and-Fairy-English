@@ -65,11 +65,29 @@ impl Engine {
             KEY_SEARCH, KEY_UP,
         };
 
-        let items_per_line = 32 / WORD_LENGTH;
-        let item_text_width = 8 * WORD_LENGTH + 20;
+        // English names run up to 80px where Big5 items used full 16px cells,
+        // so SLF mode drops to 2 columns and sizes the cell from the actual
+        // inventory words instead of the fixed Chinese record width.
+        let slf = self.font.is_slf();
+        let (items_per_line, item_text_width, cursor_x_offset, amount_x_offset) = if slf {
+            let mut max_w = 80;
+            for e in self.globals.inventory.iter().take(MAX_INVENTORY) {
+                if e.item != 0 {
+                    let raw = self.texts.word(e.item as usize);
+                    let unesc = self.unescape_text(&raw);
+                    max_w = max_w.max(self.font.text_width(&unesc));
+                }
+            }
+            (2, (max_w + 32).min(145), max_w / 2, max_w + 16)
+        } else {
+            (
+                32 / WORD_LENGTH,
+                8 * WORD_LENGTH + 20,
+                WORD_LENGTH * 5 / 2,
+                WORD_LENGTH * 8 + 1,
+            )
+        };
         let lines_per_page = 7; // 7 - ExtraItemDescLines(0)
-        let cursor_x_offset = WORD_LENGTH * 5 / 2;
-        let amount_x_offset = WORD_LENGTH * 8 + 1;
         let page_line_offset = (lines_per_page + 1) / 2;
         let picture_y_offset = 0; // ExtraItemDescLines <= 1
         let mut cursor_pos = (15 + cursor_x_offset, 22);

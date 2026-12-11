@@ -1084,13 +1084,15 @@ impl Engine {
                 }
                 let word = self.texts.word(item_to_use as usize);
                 self.draw_text(&word, (116, 143), STATUS_COLOR_EQUIPMENT, true, false);
-                self.draw_number(
-                    amount as u32,
-                    2,
-                    (170, 133),
-                    NumColor::Cyan,
-                    NumAlign::Right,
-                );
+                // English names are wider than two Big5 cells; put the amount
+                // just past the actual name in SLF mode.
+                let nx = if self.font.is_slf() {
+                    let unesc = self.unescape_text(&word);
+                    116 + self.font.text_width(&unesc) + 10
+                } else {
+                    170
+                };
+                self.draw_number(amount as u32, 2, (nx, 133), NumColor::Cyan, NumAlign::Right);
             }
 
             self.video_update();

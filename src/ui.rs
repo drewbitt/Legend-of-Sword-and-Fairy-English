@@ -263,7 +263,8 @@ impl Engine {
     // =======================================================================
 
     /// PAL_UnescapeText: strip controls; Big5 or UTF-8 per mode.
-    fn unescape_text(&self, text: &[u8]) -> Vec<u8> {
+    /// `pub(crate)` so menus can measure names the way `draw_text` prints them.
+    pub(crate) fn unescape_text(&self, text: &[u8]) -> Vec<u8> {
         // Mode from font state, never byte guessing.
         if self.font.is_slf() {
             return Self::unescape_text_slf(text);

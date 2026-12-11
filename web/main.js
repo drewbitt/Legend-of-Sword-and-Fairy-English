@@ -68,6 +68,42 @@ if (langSel) {
   });
 }
 
+// Page chrome follows the same language as the game (English by default);
+// Chinese strings are the upstream originals.
+const STRINGS = {
+  en: {
+    filter: "Graphics:", nn: "AI HD (Real-ESRGAN)", xbr: "Smooth (xBR)",
+    anime4k: "Anime (Anime4K)", off: "Original pixels",
+    keys: "Arrow keys move · Space/Enter confirm · Esc menu · Battle keys: R combo, A auto, D defend, E item, W throw, Q flee, F magic, S status",
+    about: "A complete Rust port (from SDLPAL) of the Legend of Sword and Fairy DOS engine, running the original game data directly in the browser via wasm ·",
+    repo: "GitHub repository",
+    copyright: "Legend of Sword and Fairy is copyright Softstar Entertainment; this page is for technical study and nostalgia only, no commercial use · Engine ported from",
+    gpl: "(GPL-3.0)", sound: "🔇 Tap the screen to enable sound",
+    repeat: "Combo", cancel: "Cancel", ok: "Confirm",
+  },
+  zh: {
+    filter: "畫質增強:", nn: "AI 高清（Real-ESRGAN）", xbr: "平滑（xBR）",
+    anime4k: "動漫（Anime4K）", off: "原始像素",
+    keys: "方向鍵 移動 · 空格/回車 確認 · Esc 菜單 · 戰鬥: R 連擊 A 自動 D 防禦 E 物品 W 投擲 Q 逃跑 F 仙術 S 狀態",
+    about: "《仙劍奇俠傳 DOS 版》遊戲引擎的完整 Rust 移植（自 SDLPAL），以 wasm 直接在瀏覽器中運行原版遊戲數據 ·",
+    repo: "GitHub 倉庫",
+    copyright: "《仙劍奇俠傳》版權歸大宇資訊股份有限公司所有，本頁面僅供技術研究與懷舊交流，禁止商業用途 · 引擎自",
+    gpl: "移植（GPL-3.0）", sound: "🔇 點擊畫面開啟聲音 / tap to enable sound",
+    repeat: "連擊", cancel: "取消", ok: "確認",
+  },
+};
+const UI = STRINGS[LANG.startsWith("zh") ? "zh" : "en"];
+for (const el of document.querySelectorAll("[data-i18n]")) {
+  const v = UI[el.dataset.i18n];
+  if (v) el.textContent = v;
+}
+for (const el of document.querySelectorAll("[data-touch]")) {
+  const v = UI[el.dataset.touch];
+  if (v) el.textContent = v;
+}
+const soundEl = document.getElementById("sound");
+if (soundEl) soundEl.textContent = UI.sound;
+
 async function boot() {
   if (typeof SharedArrayBuffer === "undefined") {
     status.textContent =

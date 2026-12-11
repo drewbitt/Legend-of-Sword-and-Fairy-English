@@ -97,11 +97,22 @@ impl Engine {
             KEY_SEARCH, KEY_UP,
         };
 
-        let items_per_line = 32 / WORD_LENGTH;
-        let item_text_width = 8 * WORD_LENGTH + 7;
+        // As in the item menu: English spell names need wider cells, so SLF
+        // mode uses 2 columns sized from the actual spell words.
+        let slf = self.font.is_slf();
+        let (items_per_line, item_text_width, cursor_x_offset) = if slf {
+            let mut max_w = 80;
+            for it in &ctx.items {
+                let raw = self.texts.word(it.magic as usize);
+                let unesc = self.unescape_text(&raw);
+                max_w = max_w.max(self.font.text_width(&unesc));
+            }
+            (2, max_w + 24, max_w / 2)
+        } else {
+            (32 / WORD_LENGTH, 8 * WORD_LENGTH + 7, WORD_LENGTH * 5 / 2)
+        };
         let lines_per_page = 5; // 5 - ExtraMagicDescLines(0)
         let box_y_offset = 0;
-        let cursor_x_offset = WORD_LENGTH * 5 / 2;
         let page_line_offset = lines_per_page / 2;
         let num_magic = ctx.items.len() as i32;
 
