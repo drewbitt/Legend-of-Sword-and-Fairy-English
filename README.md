@@ -19,11 +19,6 @@ translation (v3.3) runs on the native and wasm engine.
 4. Launch. The engine auto-detects `m_eng.slf`; `PAL_MSG_FILE=off` forces the
    original Big5 text, and `PAL_MSG_FILE=<name.slf>` picks another file.
 
-Status: dialogs, menus, items and status screens render in English through the
-existing 8/16px bitmap fonts. Long English strings can overflow some fixed
-Chinese-width layouts — that is the active follow-up. See the fork's
-[issues](https://github.com/drewbitt/Legend-of-Sword-and-Fairy-English/issues).
-
 ---
 
 # 《仙剑奇侠传 DOS 版》— Rust 移植
