@@ -10,9 +10,10 @@ const FILES = [
   "WOR16.ASC", "WOR16.FON", "WORD.DAT",
 ];
 
-// Localization files: fetched when present, skipped when absent so a data set
-// without the English translation still boots (Chinese only).
-const OPTIONAL_FILES = ["M_ENG.SLF"];
+// Localization files: [engine key, served path]. Optional — a data set without
+// the English translation still boots (Chinese). The engine looks files up by
+// upper-case name, and Pages is case-sensitive, hence the two spellings.
+const OPTIONAL_FILES = [{ key: "M_ENG.SLF", path: "m_eng.slf" }];
 
 // Order MUST match WEB_KEYS in src/web.rs: key events are sent as indexes.
 const KEY_CODES = [
@@ -175,10 +176,10 @@ async function boot() {
   }));
 
   // Localization files are optional: a data set without them still boots.
-  await Promise.all(OPTIONAL_FILES.map(async (name) => {
+  await Promise.all(OPTIONAL_FILES.map(async ({ key, path }) => {
     try {
-      const resp = await fetch(`../pal/${name}`);
-      if (resp.ok) files[name] = new Uint8Array(await resp.arrayBuffer());
+      const resp = await fetch(`../pal/${path}`);
+      if (resp.ok) files[key] = new Uint8Array(await resp.arrayBuffer());
     } catch (_) {
       // Ignore: the engine falls back to the original Big5 text.
     }
@@ -186,7 +187,11 @@ async function boot() {
   }));
 
   // English needs the translation file; Chinese pins the original M.MSG.
-  const msgFile = LANG.startsWith("zh") ? "off" : (files["M_ENG.SLF"] ? "m_eng.slf" : "off");
+  const wantEn = !LANG.startsWith("zh");
+  if (wantEn && !files["M_ENG.SLF"]) {
+    console.warn("m_eng.slf not found — falling back to the Chinese text");
+  }
+  const msgFile = wantEn && files["M_ENG.SLF"] ? "m_eng.slf" : "off";
 
   // Seed saved games (slots 1-5) from localStorage into the file map.
   for (let slot = 1; slot <= 5; slot++) {
