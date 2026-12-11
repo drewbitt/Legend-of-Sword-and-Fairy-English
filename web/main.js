@@ -10,6 +10,10 @@ const FILES = [
   "WOR16.ASC", "WOR16.FON", "WORD.DAT",
 ];
 
+// Localization files: fetched when present, skipped when absent so a data set
+// without the English translation still boots (Chinese only).
+const OPTIONAL_FILES = ["M_ENG.SLF"];
+
 // Order MUST match WEB_KEYS in src/web.rs: key events are sent as indexes.
 const KEY_CODES = [
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
@@ -21,6 +25,14 @@ const KEY_CODES = [
 const KEY_ALIASES = { NumpadEnter: "Enter", AltLeft: "Escape", AltRight: "Escape" };
 
 const RING_CAPACITY = 128;
+
+// Language: `?lang=en|zh`, persisted. Default English — the fork's point.
+const LANG = (
+  new URLSearchParams(location.search).get("lang") ||
+  localStorage.getItem("pal-lang") ||
+  "en"
+).toLowerCase();
+localStorage.setItem("pal-lang", LANG);
 
 const canvas = document.getElementById("screen");
 const status = document.getElementById("status");
@@ -42,6 +54,17 @@ if (presenter.gl) {
   };
 } else {
   document.getElementById("filterbar").hidden = true;
+}
+
+// Language picker: the engine's text table is chosen at boot, so a change
+// reloads the page with the new `?lang=`.
+const langSel = document.getElementById("lang");
+if (langSel) {
+  langSel.value = LANG.startsWith("zh") ? "zh" : "en";
+  langSel.addEventListener("change", () => {
+    localStorage.setItem("pal-lang", langSel.value);
+    location.search = `?lang=${langSel.value}`;
+  });
 }
 
 async function boot() {
@@ -142,13 +165,28 @@ async function boot() {
 
   // Fetch all game data up front (~13 MB).
   let loaded = 0;
+  const total = FILES.length + OPTIONAL_FILES.length;
   const files = {};
   await Promise.all(FILES.map(async (name) => {
     const resp = await fetch(`../pal/${name}`);
     if (!resp.ok) throw new Error(`fetch ${name}: HTTP ${resp.status}`);
     files[name] = new Uint8Array(await resp.arrayBuffer());
-    status.textContent = `loading game data… ${++loaded}/${FILES.length}`;
+    status.textContent = `loading game data… ${++loaded}/${total}`;
   }));
+
+  // Localization files are optional: a data set without them still boots.
+  await Promise.all(OPTIONAL_FILES.map(async (name) => {
+    try {
+      const resp = await fetch(`../pal/${name}`);
+      if (resp.ok) files[name] = new Uint8Array(await resp.arrayBuffer());
+    } catch (_) {
+      // Ignore: the engine falls back to the original Big5 text.
+    }
+    status.textContent = `loading game data… ${++loaded}/${total}`;
+  }));
+
+  // English needs the translation file; Chinese pins the original M.MSG.
+  const msgFile = LANG.startsWith("zh") ? "off" : (files["M_ENG.SLF"] ? "m_eng.slf" : "off");
 
   // Seed saved games (slots 1-5) from localStorage into the file map.
   for (let slot = 1; slot <= 5; slot++) {
@@ -178,7 +216,7 @@ async function boot() {
     }
   };
   worker.onerror = (e) => { status.textContent = `worker error: ${e.message}`; };
-  worker.postMessage({ files, input: inputSab, audio: audioSab, audioRate },
+  worker.postMessage({ files, input: inputSab, audio: audioSab, audioRate, msgFile },
     Object.values(files).map((u8) => u8.buffer));
   status.textContent = "starting engine…";
 }

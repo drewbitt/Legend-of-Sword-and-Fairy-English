@@ -7,9 +7,11 @@
 importScripts("pkg/rustpal.js");
 
 self.onmessage = async (e) => {
-  const { files, input, audio, audioRate } = e.data;
+  const { files, input, audio, audioRate, msgFile } = e.data;
   self.PAL_FILES = files;
   self.PAL_INPUT = input;
+  // Text localization: "m_eng.slf" for English, "off" for the original Big5.
+  if (msgFile) self.PAL_MSG_FILE = msgFile;
   if (audio) {
     self.PAL_AUDIO = audio;
     self.PAL_AUDIO_RATE = audioRate;

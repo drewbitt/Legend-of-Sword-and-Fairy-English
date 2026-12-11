@@ -25,3 +25,10 @@ web-sys = { version = "0.3", features = ["DedicatedWorkerGlobalScope", "console"
 
 [profile.release]
 opt-level = 3
+
+# Upstream indexes parallel arrays (`a[i]`/`b[i]`) with range loops; converting
+# ~46 sites to iterators is churn with no behavior change and would obscure the
+# DOS/SDLPAL call order. Keep CI's `-D warnings` meaningful for everything else.
+[lints.clippy]
+needless_range_loop = "allow"
+while_let_loop = "allow"

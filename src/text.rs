@@ -82,10 +82,24 @@ impl Texts {
     }
 }
 
+/// `PAL_MSG_FILE` from the native environment, or the web worker's global of
+/// the same name (wasm has no environment).
+fn msg_file_override() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let v = js_sys::Reflect::get(&js_sys::global(), &"PAL_MSG_FILE".into()).ok()?;
+        v.as_string()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::env::var("PAL_MSG_FILE").ok()
+    }
+}
+
 /// `PAL_MSG_FILE` wins; else `m_eng.slf`. `load` falls back to Big5
 /// on read/parse failure.
 fn slf_candidate(dir: &DataDir) -> Option<String> {
-    if let Ok(name) = std::env::var("PAL_MSG_FILE") {
+    if let Some(name) = msg_file_override() {
         let name = name.trim();
         // Empty/`off`/`none` pins Big5 mode (tests, CI with a stray file).
         if name.is_empty() || name.eq_ignore_ascii_case("off") || name.eq_ignore_ascii_case("none")

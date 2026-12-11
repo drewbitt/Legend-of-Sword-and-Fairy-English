@@ -7,23 +7,27 @@ translation (v3.3) runs on the native and wasm engine.
 
 ## Play in English
 
+**Browser (no install):** <https://drewbitt.github.io/Legend-of-Sword-and-Fairy-English/>
+opens in English — switch to the original Chinese with the
+`語言 / Language` picker or `?lang=zh`.
+
+**Native:**
+
 1. Build: `cargo run --release` (Linux needs ALSA dev headers; set
    `RUSTPAL_DISABLE_AUDIO=1` for a headless/offscreen run).
 2. Place the original DOS/Win95 game data in `pal/` (upstream README; Steam
    `Sword and Fairy` or the freeware Pal98 data).
-3. Add the English text file as **`pal/m_eng.slf`**. It is copyrighted
-   fan-translation data and is **not vendored** here — get it from
-   [Romhacking.net #2441](https://www.romhacking.net/translations/2441/)
-   (PalFans v3.3) or the cleaned
-   [bglogic/paleng](https://github.com/bglogic/paleng) `dos_files/m_eng.slf`.
+3. `pal/m_eng.slf` is the PalFans v3.3 fan translation
+   ([Romhacking.net #2441](https://www.romhacking.net/translations/2441/),
+   [bglogic/paleng](https://github.com/bglogic/paleng) `dos_files/m_eng.slf`,
+   SHA-256 `c7158b0377933a51aeca50abb15768abf7b11dd38ef25ab698257c80f5872626`),
+   bundled here for convenience.
 4. Launch. The engine auto-detects `m_eng.slf`; `PAL_MSG_FILE=off` forces the
    original Big5 text, and `PAL_MSG_FILE=<name.slf>` picks another file.
 
-The PalFans v3.3 `m_eng.slf` is not redistributed here. Obtain it from
-[Romhacking.net #2441](https://www.romhacking.net/translations/2441/) or
-[bglogic/paleng](https://github.com/bglogic/paleng) (`dos_files/m_eng.slf`);
-the known file has SHA-256
-`c7158b0377933a51aeca50abb15768abf7b11dd38ef25ab698257c80f5872626`.
+English text rendering is a fan translation of a game whose rights belong to
+Softstar Entertainment; it is included for study and preservation only, and
+is removed on request from the rights holder (see the copyright notice below).
 
 ---
 
