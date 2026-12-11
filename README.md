@@ -19,6 +19,12 @@ translation (v3.3) runs on the native and wasm engine.
 4. Launch. The engine auto-detects `m_eng.slf`; `PAL_MSG_FILE=off` forces the
    original Big5 text, and `PAL_MSG_FILE=<name.slf>` picks another file.
 
+The PalFans v3.3 `m_eng.slf` is not redistributed here. Obtain it from
+[Romhacking.net #2441](https://www.romhacking.net/translations/2441/) or
+[bglogic/paleng](https://github.com/bglogic/paleng) (`dos_files/m_eng.slf`);
+the known file has SHA-256
+`c7158b0377933a51aeca50abb15768abf7b11dd38ef25ab698257c80f5872626`.
+
 ---
 
 # 《仙剑奇侠传 DOS 版》— Rust 移植
